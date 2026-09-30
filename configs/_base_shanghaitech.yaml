@@ -1,0 +1,26 @@
+# Shared values for ShanghaiTech Campus runs.
+# DRAFT: strides, input size and scene list are unverified against the real
+# dataset (not yet downloaded). Revisit and log in notes/decisions.md.
+
+seed: 0
+dataset:
+  name: shanghaitech
+  root: data/shanghaitech          # gitignored; see data/README.md
+  fps: 24                          # VERIFY against the actual files
+  scenes: null                     # null = all scenes discovered under root
+splits:
+  bank_fraction: 0.8               # split by video, never by frame
+  calib_fraction: 0.2
+  split_seed: 0
+features:
+  backbone: dinov2_vits14          # frozen; no training of any kind
+  input_size: [448, 252]           # must be multiples of 14 -> 32x18 = 576 patches
+  device: cpu                      # no CUDA GPU on this machine (see decisions.md)
+  dtype_cache: float16             # computed in float32, cached as float16
+  cache_dir: cache/features
+  stride_bank: 8
+  stride_test: 4
+calibration:
+  min_spacing_seconds: 3.0         # spaced samples -> closer to independence
+  budgets: [0.01, 0.02, 0.05, 0.10]
+  delta: 0.05

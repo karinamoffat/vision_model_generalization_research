@@ -1,0 +1,19 @@
+# Environment
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Data and caches (never committed)
+data/
+cache/
+logs/
+
+# Results: CSVs and figures are committed; scratch is not
+results/scratch/
+
+# OS / editor
+Thumbs.db
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,5 @@
+Metadata-Version: 2.4
+Name: vad-budget-shift
+Version: 0.0.0
+Summary: Budget stability of a normal-only DINOv2 kNN video anomaly screener under covariate shift
+Requires-Python: <3.13,>=3.12

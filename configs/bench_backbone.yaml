@@ -1,0 +1,12 @@
+# Backbone throughput benchmark. Synthetic frames only, no dataset needed.
+seed: 0
+features:
+  backbone: dinov2_vits14
+  input_size: [448, 252]   # multiples of 14 -> 32x18 = 576 patches
+  device: cpu
+bench:
+  batch_sizes: [1, 4, 8]
+  warmup_batches: 1
+  timed_batches: 5
+output:
+  csv: results/bench_backbone.csv

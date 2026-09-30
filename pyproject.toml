@@ -1,0 +1,15 @@
+# Present so that `src` is importable from scripts and tests without path hacks.
+# Dependency versions are pinned in requirements.txt, which stays the source of
+# truth per instructions.md; this file deliberately declares no dependencies.
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vad-budget-shift"
+version = "0.0.0"
+description = "Budget stability of a normal-only DINOv2 kNN video anomaly screener under covariate shift"
+requires-python = ">=3.12,<3.13"
+
+[tool.setuptools]
+packages = ["src"]
