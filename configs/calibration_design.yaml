@@ -1,0 +1,19 @@
+# Calibration design: per-budget eligibility and expected clean escalation.
+# Exact (Beta closed form) -- no seed dependence in the outputs.
+seed: 0
+
+# UNVERIFIED: published ShanghaiTech counts; dataset not downloaded.
+# Re-run after download with counted per-scene values (notes/decisions.md Q2).
+frames:
+  train_frames: 274515
+  scenes: 13
+  fps: 24
+
+calibration:
+  calib_fraction: 0.5        # revised from plan.md's 0.2 (notes/decisions.md D8)
+  spacings_seconds: [3.0, 2.0, 1.0]
+  budgets: [0.01, 0.02, 0.05, 0.10]
+  delta: 0.05               # applies to the PAC method only
+
+output:
+  csv: results/calibration_design.csv

@@ -65,3 +65,58 @@ for 5%, 29 for 10%. Only the 10% budget is comfortably reachable; 5% sits exactl
 on the boundary; 1% and 2% are unreachable. Per-scene counts will also be uneven,
 so some scenes will be worse than the average. This must be settled before
 `prereg.md` is committed, since `prereg.md` is immutable after commit.
+
+---
+
+## 2026-09-30 — Session 1 (cont.): calibration redesign after expert review
+
+**Ran:** `pytest -q` (37 passed), `scripts/calibration_design.py`. Still no dataset;
+nothing downloaded.
+
+**What changed**
+
+External expert review of the calibration problem, verified against code before
+adoption. Full reasoning in `notes/decisions.md` D8-D15. The four substantive moves:
+
+1. **Calib split 20% -> 50%** (m ~ 58 -> ~146 spaced samples per scene). Cross-fitting
+   and extra footage both considered and rejected, with reasons in D8.
+2. **Primary threshold changed** from the binomial PAC threshold to the standard
+   split-conformal quantile (the ceil((1-alpha)(m+1))-th smallest calib score). This
+   deviates from `plan.md`, which still names PAC as primary — see Q4.
+3. **PAC threshold reframed as an object of study** (H1b): its promise is that at
+   most a delta fraction of calibration sets exceed alpha, so it is tested as a
+   violation rate across (scene x corruption x severity) cells, clean vs corrupted.
+4. **H1/H3 criteria will be paired clean-vs-corrupted ratios**, not absolute
+   distances from nominal budget. The old "within 5 +/- 1.5%" criterion was
+   unreachable at any attainable m.
+
+**Verified**
+
+- `binomial_threshold` docstring corrected to say PAC rather than implying an
+  unconditional guarantee. New: `split_conformal_threshold`,
+  `min_calib_samples_marginal`, `n_above`, `realized_rate_beta`.
+- 7 new tests (37 total, all passing): split-conformal is looser than PAC and its
+  marginal coverage holds on average without being needlessly conservative;
+  m_min = {1%: 99, 2%: 49, 5%: 19, 10%: 9} and it raises below those; the Beta
+  closed form matches simulation at four (m, k) pairs; and it is distribution-free
+  across lognormal, Pareto and uniform scores.
+- Independently reproduced every quantitative claim in the expert's review before
+  adopting it: Beta(k+1, m-k) reproduces simulation to 3 decimal places, the quoted
+  2.04% / 0.76-3.60% (PAC, m=146) and 4.76% / 2.69-7.10% (marginal, m=146, 5%) match
+  to 4 decimals, and the m_min figures are exact.
+
+**Results**
+
+- `results/calibration_design.csv` — per-budget eligibility and expected clean
+  escalation for both threshold methods at 3/2/1 s spacing, from the Beta closed
+  form (exact; no seed). Headline: at m = 146 the marginal threshold makes **all
+  four budgets eligible** with conservatism 0.68-0.95x of nominal, where the PAC
+  threshold is ineligible at 1% and 2% and runs at 0.41-0.61x where it is eligible.
+
+**Superseded:** the Monte-Carlo clean-escalation figures quoted earlier this session
+are replaced by the closed form. Same values, but exact.
+
+**Next step:** four constants need the user's decision before `prereg.md` can be
+drafted (Q3), plus the `plan.md` amendment (Q4) and the still-open scope and download
+questions (Q1, Q2). `prereg.md` is committed at `plan.md` step 3, after the clean
+runs — not yet. Do not start step 4 before it exists.

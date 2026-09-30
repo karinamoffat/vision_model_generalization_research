@@ -85,3 +85,156 @@ written against real files.
 **Q3. `prereg.md` numbers.** `plan.md` carries draft H1/H3 criteria and says to
 fill them in with the user. It must be committed before step 4, and never edited
 after. Not created this session, since the criteria are the user's call.
+
+---
+
+## 2026-09-30 — Session 1 (cont.): calibration redesign after expert review
+
+Context: the open questions Q1-Q3 above were put to an external expert reviewer.
+Their advice was verified against the shipped code before being adopted; every
+claim below was reproduced (see `tests/test_thresholds.py` and
+`results/calibration_design.csv`), not taken on trust.
+
+### D8. Calib split raised from 20% to 50%; cross-fitting and extra data rejected
+
+`plan.md` specifies ~80/20 bank/calib. At 3 s spacing that yields m ~ 58 spaced
+samples per scene, below the m >= 59 needed to certify even a 5% budget. Raised to
+50/50, giving m ~ 146. The bank drops to ~1,320 frames/scene (760k patch vectors),
+which is ample for kNN.
+
+Two alternatives were considered and rejected:
+
+- **Leave-one-video-out cross-fitting** would give m ~ 293 with a larger bank at
+  negligible cost (kNN scoring measured at 8-63 ms/frame; banks are index views
+  over cached features). Rejected because it is cross-conformal, not
+  split-conformal: the exact finite-sample guarantee is lost, and this study is
+  *about* a guarantee failing under shift. Not worth the ambiguity, and it does not
+  change any conclusion, since H1's effect is large relative to calibration noise
+  either way.
+- **Sourcing additional video** cannot help. Thresholds are per-camera, so only
+  more footage from the same 13 cameras would raise m, and none exists publicly.
+  Mixing in other sources would inject covariate shift into the calibration set,
+  contaminating the clean baseline with the effect under study.
+
+### D9. Primary threshold changed to split-conformal (marginal); PAC demoted to a certificate under test
+
+**This deviates from `plan.md`, which names the binomial PAC threshold as
+primary.** `plan.md`'s "Budget thresholds" section needs amending to match.
+
+The PAC threshold (false-alarm rate <= alpha with probability >= 1 - delta for the
+calibration set actually drawn) is necessarily conservative at small m. The standard
+split-conformal threshold — the ceil((1-alpha)(m+1))-th smallest calib score —
+carries the weaker *marginal* guarantee (<= alpha in expectation over calibration
+draws) and is much tighter. The distinction is Vovk (2012) on conditional validity;
+the conservatism is the price of the stronger promise, not a defect. Measured
+consequences at m = 146 (`results/calibration_design.csv`):
+
+| budget | marginal clean mean | PAC clean mean | marginal m_min | PAC m_min |
+| --- | --- | --- | --- | --- |
+| 1% | 0.68% | ineligible | 99 | 299 |
+| 2% | 1.36% | ineligible | 49 | 149 |
+| 5% | 4.76% | 2.04% | 19 | 59 |
+| 10% | 9.52% | 6.12% | 9 | 29 |
+
+So the marginal threshold makes **all four budgets eligible at m = 146**, which the
+PAC threshold never can on this dataset. It becomes the operating threshold.
+
+The PAC threshold is kept, but reframed as an object of study rather than a tool:
+its promise is "at most a delta fraction of calibration sets give a false-alarm rate
+above alpha", so the direct test is a **violation rate** across
+(scene x corruption x severity) cells — clean should show at most ~5% of scenes
+exceeding alpha. This is a sharper test of "the certificate breaks under shift" than
+the original draft criteria, and it is precisely the limitation stated in
+arXiv 2608.15090 (notes/lit.md #5). With 13 scenes it is coarse, so pool over
+corruptions and severities. Registered as H1b.
+
+### D10. Calibration noise computed from a closed form, not simulated
+
+A threshold at the (k+1)-th largest of m calib scores has realized false-alarm rate
+distributed exactly **Beta(k+1, m-k)** for any continuous score distribution, with
+mean (k+1)/(m+1). Verified against simulation at four (m, k) pairs and four score
+distributions (lognormal, Pareto, uniform, Gaussian) in `tests/test_thresholds.py`.
+Implemented as `realized_rate_beta`. Earlier Monte-Carlo estimates of the same
+quantity are superseded: the closed form is exact and involves no seed.
+
+### D11. H1 and H3 criteria will be paired ratios, not absolute distances from nominal budget
+
+The original draft criterion for H3 — "corrected escalation stays within
+5 +/- 1.5%" — is unreachable at any attainable m. Under the PAC threshold at
+m = 146 the screener escalates at 2.04% on clean footage, failing the 3.5-6.5% band
+before any corruption is applied. Even m = 2000 per scene only reaches 4.19%.
+
+Fix: corruption is applied to the *same* test frames evaluated clean, with the same
+threshold, so criteria stated as clean-vs-corrupted **ratios** cancel whatever
+conservatism the threshold has. Ratios also absorb the ordinary train-normal to
+test-normal gap, which would otherwise be confounded with the corruption effect.
+Ratios are scale-free, so they can be fixed without knowing the clean value — which
+keeps `prereg.md` honest even though `plan.md` sequences it after the clean runs.
+
+This also resolves a framing problem noted earlier: at small m the threshold's
+safety margin is large enough that corruption could triple the operational
+false-alarm rate while barely breaching nominal alpha. "Above budget" and "worse
+than delivered" are different events at small m; the paired form measures the
+second and H1b measures the first.
+
+### D12. Spacing will be set by a data-driven rule on calibration scores
+
+`plan.md`'s 3 s is an example, not a derived value. No route gives an exact
+certificate under temporal dependence: split conformal stays approximately valid
+under beta-mixing (Oliveira et al.; Chernozhukov, Wuthrich and Zhu on conformal
+inference for time series) but the penalty depends on mixing rates that cannot be
+estimated reliably from this data; block bootstrap gives intervals, not
+certificates; effective-sample-size corrections are heuristics. So instead of
+assuming independence at 3 s, pre-register a rule: **per scene, the smallest lag at
+which calibration-score autocorrelation falls below 0.1.** Uses no test data. If it
+returns 1 s, m roughly triples honestly; if 8 s, we learn 3 s was optimistic.
+
+### D13. Test-side uncertainty via cluster bootstrap over whole test videos
+
+Frame-level escalation rates within a video are autocorrelated, so naive
+frame-level CIs are far too narrow. Resample whole test videos.
+
+### D14. Adaptive conformal inference added as an exploratory baseline only
+
+ACI (Gibbs and Candes 2021, already in notes/lit.md as future work) is the
+comparison reviewers will expect for H3. Without labels it can only react to total
+escalations, so it targets total escalation rate rather than false-alarm rate and
+will tighten during anomaly bursts. Two constraints: ground-truth labels must never
+enter the ACI update (that would breach the labels-only-in-metrics rule), and
+ShanghaiTech test streams are far denser in anomalies than real deployment, so
+suppression will look worse here than in practice — to be stated explicitly.
+Registered as exploratory with no pass/fail criterion.
+
+### D15. `prereg.md` cannot be amended after commit
+
+`instructions.md` says never to edit `prereg.md` after commit; deviations go here
+instead. So the dated-amendment route the external reviewer suggested is not
+available. What makes this workable is `plan.md`'s experiment order: `prereg.md` is
+committed at step 3, *after* the clean runs (steps 1-2) and before any corruption
+run. Clean measurements are therefore in hand when the criteria are fixed, and the
+paired-ratio form (D11) means seeing clean numbers gives no latitude to game them.
+
+---
+
+## Open questions for the user (revised)
+
+**Q1 (was compute/disk).** Unchanged and still open: the 6 x 5 corruption grid
+projects to 14.6 h and 132 GiB of cached features against ~39 GB free
+(`results/project_cost.csv`). kNN scoring adds 1.4-11 min per scene per pass,
+measured but not yet folded into that CSV. Needs a scope decision: stream corrupted
+variants without caching, raise `stride_test`, or cut severities to {1, 3, 5}.
+
+**Q2 (was dataset download).** Unchanged. Nothing downloaded; research-only licence.
+Now also blocking because the per-budget eligibility rule (D9) depends on *counted*
+per-scene calib samples, and the counts used throughout
+`results/calibration_design.csv` are published figures assuming 13 scenes split
+evenly, which they will not be.
+
+**Q3 (was prereg numbers).** Narrowed to four constants the user must pick: the H1
+ratio (reviewer suggested 2x), the H3 ratio (1.25x), the H2 AUC tolerance (0.05),
+and the H3 recall retention (90%). Suggestions come from the external reviewer; the
+choice is the user's.
+
+**Q4 (new).** `plan.md`'s "Budget thresholds" section still names the PAC threshold
+as primary and lists budgets {1, 2, 5, 10}% with no eligibility rule. It needs
+amending to match D9 and D12. Waiting on the user before editing `plan.md`.
