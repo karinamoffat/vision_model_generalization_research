@@ -1,0 +1,4 @@
+commit,config_hash,config_path,seed,backbone,device,torch_threads,input_h,input_w,batch_size,n_patches,embed_dim,seconds_per_frame,frames_per_second,kb_per_frame_float16
+4dc0451,5dfcb7190bf5,configs\bench_backbone.yaml,0,dinov2_vits14,cpu,4,252,448,1,576,384,0.16340763999978664,6.119664906740626,432.0
+4dc0451,5dfcb7190bf5,configs\bench_backbone.yaml,0,dinov2_vits14,cpu,4,252,448,4,576,384,0.23832089499992434,4.196023181267079,432.0
+4dc0451,5dfcb7190bf5,configs\bench_backbone.yaml,0,dinov2_vits14,cpu,4,252,448,8,576,384,0.2728276400000141,3.66531778085222,432.0

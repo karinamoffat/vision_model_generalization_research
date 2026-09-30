@@ -1,0 +1,6 @@
+commit,config_hash,config_path,seed,projection,stage,n_frames,sec_per_frame_measured,hours,cache_gib_if_cached
+4dc0451-dirty,5e18d3ac0d3c,configs\project_cost.yaml,0,yes,bank (one-off),27452,0.1634076399997866,1.246074037020595,11.30987548828125
+4dc0451-dirty,5e18d3ac0d3c,configs\project_cost.yaml,0,yes,calib (one-off),763,0.1634076399997866,0.03463334147773255,0.3143463134765625
+4dc0451-dirty,5e18d3ac0d3c,configs\project_cost.yaml,0,yes,test clean (one-off),10721,0.1634076399997866,0.4866370301215867,4.4169158935546875
+4dc0451-dirty,5e18d3ac0d3c,configs\project_cost.yaml,0,yes,test corrupted (full grid),321630,0.1634076399997866,14.5991109036476,132.50747680664062
+4dc0451-dirty,5e18d3ac0d3c,configs\project_cost.yaml,0,yes,TOTAL,360566,0.1634076399997866,16.366455312267515,148.54861450195312

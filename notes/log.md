@@ -1,3 +1,67 @@
-# Purpose
+# Log
 
-Let's each new Claude Code sesion pick up where the last one stopped.
+Dated entry per session so each new Claude Code session picks up where the last
+one stopped. Read the latest entries at session start. Newest last.
+
+---
+
+## 2026-09-30 — Session 1: repo scaffold, verification backbone, cost projection
+
+**Ran:** environment setup, `pytest -q`, `scripts/bench_backbone.py`,
+`scripts/project_cost.py`. No dataset involved; nothing downloaded.
+
+**What exists now**
+
+- `.venv` on Python 3.12.6, CPU-only torch 2.14.0. `requirements.txt` pinned.
+  `pip install -e . --no-deps` so `src` imports from scripts and tests.
+- `src/thresholds.py` — `binomial_threshold`, `quantile_threshold`,
+  `min_calib_samples`. No label argument anywhere in the module.
+- `src/metrics.py` — the only label-reading module: `roc_auc` (independent
+  implementation), `escalation_rate`, `budget_error`, `extract_events`,
+  `event_recall`, `detection_delay`.
+- `src/config.py` — config loading, cache-scoped `config_hash`, `set_seed`,
+  `git_commit` (refuses a dirty tree when asked), `provenance`.
+- `configs/_base_shanghaitech.yaml` — draft, values unverified against real data.
+
+**Verified**
+
+- `pytest -q`: 30 passed. Covers every acceptance criterion in `instructions.md`:
+  38 calib scores above threshold at m = 1000, alpha = delta = 0.05 (exactly 38,
+  and k is the largest certifiable choice); raises below m = 59; AUC matches
+  `sklearn.metrics.roc_auc_score` including under heavy ties; shuffled scores give
+  AUC 0.5 within 0.02 on 20k samples; escalation rate invariant to how many
+  anomalous frames are present; contiguous runs become one event each, including
+  at sequence boundaries.
+- Also simulated the binomial guarantee itself: over 300 trials of fresh i.i.d.
+  data, the realized false-alarm rate exceeded alpha in under delta + 3% of trials.
+- Feature-cache determinism, corruption severity-0 pass-through, and split
+  disjointness are NOT yet tested: no extraction, corruption or split code exists.
+
+**Results**
+
+- `results/bench_backbone.csv` — DINOv2 ViT-S/14, 448x252, CPU, 4 threads:
+  **0.163 s/frame** at batch 1 (6.1 fps); batch 4 and 8 are slower per frame
+  (0.238 / 0.273), so batching does not help on 4 CPU threads. 576 patches x 384
+  dims = 432 KB/frame in float16, matching `plan.md`'s ~440 KB estimate.
+- `results/project_cost.csv` — projection from that measurement against published
+  ShanghaiTech counts (unverified): bank 1.2 h, clean test 0.5 h, and the full
+  6 x 5 corruption grid **14.6 h and 132 GiB** if corrupted features are cached.
+  Total 16.4 h / 148 GiB against ~39 GB free on C:.
+
+**Outcome:** scaffold and verification backbone are in place and green. Two
+blocking scope questions found before any data was touched (see below and
+`notes/decisions.md` Q1-Q3).
+
+**Next step:** get the user's answers on the calibration-budget conflict and the
+corruption-grid scope, then `prereg.md`, then `plan.md` step 1. Do not start step 4
+before `prereg.md` is committed.
+
+**Blocking question found this session (numbers computed, see above):** `plan.md`
+asks for budgets {1, 2, 5, 10}% with per-scene thresholds, 20% of training video as
+`calib`, and >= 3 s spacing between calib frames. Those four choices are mutually
+infeasible. At 3 s spacing, 20% calib over 13 scenes gives about **59 spaced frames
+per scene**, and `binomial_threshold` needs m >= 299 to certify 1%, 149 for 2%, 59
+for 5%, 29 for 10%. Only the 10% budget is comfortably reachable; 5% sits exactly
+on the boundary; 1% and 2% are unreachable. Per-scene counts will also be uneven,
+so some scenes will be worse than the average. This must be settled before
+`prereg.md` is committed, since `prereg.md` is immutable after commit.

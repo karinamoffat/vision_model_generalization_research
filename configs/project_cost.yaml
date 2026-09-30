@@ -1,0 +1,21 @@
+# Cost projection for plan.md's experiment grid on this machine.
+seed: 0
+bench_csv: results/bench_backbone.csv
+
+# UNVERIFIED: published ShanghaiTech Campus frame counts. The dataset is not
+# downloaded (notes/decisions.md Q2); re-run this after download to replace these
+# with counted values.
+frames:
+  train_frames: 274515
+  test_frames: 42883
+  bank_fraction: 0.8
+  stride_bank: 8
+  stride_calib: 72      # 3 s spacing at 24 fps -> near-independent calib samples
+  stride_test: 4
+
+grid:
+  n_corruptions: 6      # brightness, contrast, fog, snow, gaussian_noise, gamma
+  n_severities: 5
+
+output:
+  csv: results/project_cost.csv
