@@ -113,6 +113,12 @@ def split_conformal_threshold(scores, alpha=0.05):
 - Realized escalation rate on **normal** test frames only, and budget error = realized minus target. Pooled across scenes for hypothesis tests; per-scene values in the appendix, since per-scene streams are too short to give stable rates alone.
 - Stability (secondary, does not decide H3): corrected escalation under corruption minus corrected escalation on clean footage, in percentage points.
 - Event-level recall at each budget: an event is caught if at least one of its sampled frames crosses the threshold. The H3 reference is the uncorrected screener on clean footage at the same budget.
+- Operator's view (reported for H1 and H3 on clean, corrupted and corrected footage; these do not decide either hypothesis):
+  1. Share of all test frames that are escalated.
+  2. Of the escalated frames, the share that contain an event (precision).
+  3. Of the frames not escalated, the share that contain an event.
+  - Test footage has far more event frames than real deployment, so metric 1 sits above the budget even for a screener working perfectly, and metrics 2 and 3 depend on how common events are. Read them as a picture of what an operator would see, not as a check against the budget. The budget check is the escalation rate on normal frames above; the detection check is event-level recall.
+  - Computed only inside `src/metrics.py`, since they need test labels.
 - Uncertainty: bootstrap confidence intervals, resampling events for recall and test videos for escalation. ShanghaiTech has only about 130 test events, so a 10% relative recall drop is roughly a dozen events.
 - Recall vs budget curves (the cost-recall frontier), clean vs corrupted vs corrected.
 - For the correction: detection delay in seconds, since slow-onset events can be absorbed into the baseline.

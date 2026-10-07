@@ -361,3 +361,15 @@ Not changed, and still to review with the user: `instructions.md` still lists a
 and its tests. They are harmless and are left in place; they could be deleted if the
 user prefers no unused code. D11's paired-ratio form of the H1 and H3 criteria is a
 separate question and is not decided here.
+
+### D23. Operator's-view metrics added alongside the existing ones
+
+At the user's request, `plan.md` Metrics gains three frame-level metrics for H1 and
+H3: the share of all frames escalated, the share of escalated frames that contain
+an event (precision), and the share of non-escalated frames that contain an event.
+The existing metrics are kept and still decide the hypotheses: escalation rate on
+normal frames only (the budget check) and event-level recall (the detection check).
+Reason: the budget is a promise about normal frames, and the test footage is dense
+with events, so the new metrics cannot be compared with the budget. They are
+reported as the operator's view and decide nothing. They read labels, so they live
+only in `src/metrics.py`.
