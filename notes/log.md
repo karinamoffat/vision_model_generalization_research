@@ -210,3 +210,13 @@ runs — not yet. Do not start step 4 before it exists.
   `src/features.py` and a config. Before running anything long, check the time
   and disk with the user (CPU only; about 16 GiB of cache projected under 80/20, to
   be re-projected under 50/50).
+
+### 2026-10-07 (cont.) — scene 09 fresh-extraction smoke test
+
+- `configs/extract_features_smoke.yaml` (scene 09), run twice: once on the existing cache
+  (all hits) and once with scene 09's feature and calib-score caches moved aside, so
+  everything was recomputed (8.1 min, CPU; `logs/extract_features_smoke_fresh.log`).
+- Fresh output vs originals: 18 feature files identical in shape, dtype and values (max abs
+  diff 0, CPU is deterministic); 1282 calib scores identical. `pytest -q`: 61 pass.
+- Not covered: no clean escalation rate or AUC yet (metrics script not written).
+- Next: user to approve the full-extraction time/disk projection under 50/50.
