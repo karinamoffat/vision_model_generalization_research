@@ -8,7 +8,7 @@ bench_csv: results/bench_backbone.csv
 frames:
   train_frames: 274515
   test_frames: 42883
-  bank_fraction: 0.8
+  bank_fraction: 0.5      # D8: 50/50 split
   stride_bank: 8
   stride_calib: 72      # 3 s spacing at 24 fps -> near-independent calib samples
   stride_test: 4

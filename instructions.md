@@ -8,10 +8,10 @@ Independent research study: does a normal-only, patch-level DINOv2 kNN video ano
 
 ## IMPORTANT: non-negotiables
 
-- **Test labels are read only inside `src/metrics.py`.** Never use test data or anomaly labels to set thresholds, pick hyperparameters, or choose variants. Tune on `calib` only.
+- **Test labels are read only inside `src/metrics.py`.** Never use test data or anomaly labels to set thresholds, pick hyperparameters, or choose variants. Tune on `calib` only. Test video IDs and durations may be read (needed to choose W); test labels and scores may not.
 - **Never report a number you did not compute.** Every figure in notes, logs, or the report must come from a results CSV produced by committed code. No estimates, no placeholders presented as results.
 - **Do not run corruption experiments until `prereg.md` is committed.** Never edit it after commit; record deviations in `notes/decisions.md` with the reason.
-- **No training of any kind.** Backbone stays frozen; screener and correction are arithmetic on features and scores.
+- **No training in the screener or the correction.** Backbone stays frozen; screener and correction are arithmetic on features and scores. Training is allowed for the H4 supervised baseline.
 - **Public data and open models only.** No private IP. Ask before downloading any dataset (research-only licences).
 - **Never call a component novel.** The contribution is the measurement under shift.
 - **Ask before** scope changes, new datasets, adding a VLM or any model, or any run expected to exceed 1 hour or 50 GB of disk.
@@ -34,7 +34,7 @@ Independent research study: does a normal-only, patch-level DINOv2 kNN video ano
 
 Unit tests on synthetic data, written before first use:
 
-- `binomial_threshold`: for m = 1000 scores at alpha = delta = 0.05, about 38 scores remain above the threshold; raises for m < 59.
+- `split_conformal_threshold`: for m = 1000 scores at alpha = 0.05, about 5% (49 of 1000) remain above the threshold; raises for m < 19.
 - Event extraction: contiguous anomalous frame runs become one event each.
 - Escalation rate counts **normal** test frames only.
 - AUC matches `sklearn.metrics.roc_auc_score`.
@@ -56,7 +56,7 @@ When results come back:
 ## Code conventions
 
 - Config-driven, seeded, deterministic.
-- Features cached as float16 `.npy` keyed by config hash; compute in float32. Never recompute a valid cache.
+- Clean features cached as float16 `.npy` keyed by config hash; compute in float32. Never recompute a valid cache. Corrupted test footage stores scores only, per plan.md.
 - Small typed functions in `src/`; scripts only orchestrate. Notebooks, if any, go in `notebooks/` for exploration and never produce reported results.
 - Figures are generated from results CSVs by script, never edited by hand.
 

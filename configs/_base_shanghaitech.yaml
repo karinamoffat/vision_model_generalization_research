@@ -9,8 +9,8 @@ dataset:
   fps: 24                          # VERIFY against the actual files
   scenes: null                     # null = all scenes discovered under root
 splits:
-  bank_fraction: 0.8               # split by video, never by frame
-  calib_fraction: 0.2
+  bank_fraction: 0.5               # split by video, never by frame (D8: 50/50, not 80/20)
+  calib_fraction: 0.5
   split_seed: 0
 features:
   backbone: dinov2_vits14          # frozen; no training of any kind

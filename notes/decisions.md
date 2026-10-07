@@ -313,3 +313,51 @@ or the scene's majority training rate.
 
 Input size: 856x480 has aspect 1.783; the planned 448x252 is 1.778, so no
 meaningful distortion.
+
+### D21. 50/50 split adopted in plan.md; scenes without enough calib samples are left out
+
+The user chose the 50/50 bank/calib split (D8) because ShanghaiTech's per-scene
+training footage is too short for 80/20. `plan.md` (Data section) and
+`configs/_base_shanghaitech.yaml` now say 50/50. The threshold method is unchanged:
+`plan.md` still names the binomial PAC threshold as primary; D9 (split-conformal) is
+still not applied and remains the user's call.
+
+**Exclusion rule (fixed before any corruption run; uses training footage only, no
+test labels or scores):**
+
+1. A scene is used for budget b only if its count of spaced calib samples m is at
+   least the minimum needed to set the threshold for b with the method in use
+   (PAC: 59 for 5%; split-conformal: 19 for 5%; see D9 for the other budgets). A
+   scene can therefore be in for 5% or 10% and out for 1% or 2%.
+2. Scene 13 has no test videos and enters no test metric (D18).
+3. For the rolling correction (H3), a scene whose test stream is not well above the
+   pre-registered window W is left out of H3 only, and stays in H1 and H2. W is
+   fixed in `prereg.md` after the stream lengths are measured.
+4. Excluded scenes stay in the clean results and are listed, with the reason, in the
+   report. Rates are pooled across the included scenes (`plan.md` Metrics).
+
+**Which scenes are out is not decided yet.** It depends on the per-scene spaced calib
+counts, which come out of the split code (not written) and the chosen threshold
+method. This entry will be updated with the list, and the counts that produced it,
+once those are computed; no scene is named here because no count has been computed.
+`results/project_cost.csv` still reflects the old 80/20 split and needs re-running.
+
+### D22. Split-conformal is the only threshold method; PAC dropped
+
+Resolves Q4. The user decided PAC is not needed: the study has two aims, (A) measure
+how the realized escalation rate changes as footage is corrupted, and (B) find a
+training-free correction that holds escalation within budget while keeping recall,
+then test whether it carries over to other video domains (NWPU, `plan.md` step 7).
+A single threshold that lands near the budget on clean footage answers both, so
+deviations under corruption are easy to read.
+
+Changes: `plan.md` Budget thresholds now names split-conformal as the only method
+(code snippet replaced, delta and the PAC reference removed, minimum samples 19 for
+5% and 99 for 1%). This supersedes D9's plan to keep PAC as a tested certificate
+(H1b): H1b is dropped. D21's exclusion rule uses the split-conformal minimums.
+
+Not changed, and still to review with the user: `instructions.md` still lists a
+`binomial_threshold` unit test, and `src/thresholds.py` still contains that function
+and its tests. They are harmless and are left in place; they could be deleted if the
+user prefers no unused code. D11's paired-ratio form of the H1 and H3 criteria is a
+separate question and is not decided here.
