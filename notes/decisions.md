@@ -422,3 +422,31 @@ with a different seed; the split seed is fixed at 0 and not tuned.
 
 Also noted for the H3 window decision (plan.md step 2): test streams are very short
 for scenes 09 and 11 (361 and 337 frames, about 15 s at an assumed 24 fps).
+
+### D25. Disk plan for feature extraction: calib half keeps scores only
+
+User chose "save scores only" on 2026-10-07. Sampled frames and cost under the 50/50
+split at 0.163 s per frame (CPU, 4 threads): bank every 8th frame 17,752 frames (7.3
+GiB); calib every 4th frame 33,382 frames; clean test every 4th frame 10,278 frames
+(4.2 GiB). Caching everything would be 25.3 GiB with 35 GB free. Instead the bank and
+test features are cached (about 11.6 GiB) and the calib half is extracted, scored
+against its scene's bank, and only the scores kept. Consequence: if the scoring
+settings change (k, smoothing, top-1% mean, 3x3 neighbourhood), the calib half has
+to be re-extracted (about 1.5 h). Scene 13 is skipped (no test videos, D18).
+Calib is sampled every 4th frame, the same as test, so that the smoothing window
+spans the same stretch of time in both.
+
+### D26. Scoring details the plan left open
+
+- **Smoothing is trailing, within one video:** the mean of the last 3 sampled frames
+  (fewer at a video's start). It uses no future frames, so it could run on a live
+  stream, and it never crosses a video boundary. `plan.md` said only "moving average
+  over 3 sampled frames".
+- **Calib frames are rounded through float16 before scoring**, because test frames are
+  scored from the float16 cache and the two should be treated alike.
+- **Preprocessing:** frames are resized 856x480 to 448x252 with area interpolation and
+  normalized with the ImageNet mean and standard deviation; features are computed in
+  float32 and L2-normalized.
+- **Frame score** is the largest patch distance in the frame; the patch distance is
+  cosine distance to the nearest bank patch from the same grid position (k = 1).
+- **Batch size 1 for extraction**, the fastest per frame in `results/bench_backbone.csv`.
