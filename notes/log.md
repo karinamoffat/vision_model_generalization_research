@@ -171,3 +171,26 @@ runs — not yet. Do not start step 4 before it exists.
   under 400 frames each). This constrains W at plan step 2; not acted on yet.
 - Next: re-run the cost and calibration-design projections on counted per-scene
   numbers; settle the plan.md vs D8/D9/D11/D12 conflicts with the user.
+
+---
+
+## 2026-10-07 — Session 2 (cont.): 50/50 split and split-conformal adopted; PAC deleted
+
+- User decisions: 50/50 bank/calib split (D8, D21); split-conformal is the only
+  threshold method, PAC dropped (D22). The study aims are (A) how realized
+  escalation changes under corruption and (B) a correction that holds the budget
+  with strong recall, then a check that it carries to other domains (NWPU).
+- Code: deleted `binomial_threshold`, `min_calib_samples` and their tests; PAC removed
+  from `scripts/calibration_design.py` and its config. `plan.md`, `instructions.md`
+  and the configs now say 50/50 and split-conformal. 40/40 tests pass. Commits
+  c90447f and 841dbf1.
+- Regenerated `results/calibration_design.csv` (split-conformal only, clean commit
+  841dbf1). The m values in it are still projected from PUBLISHED totals divided
+  evenly over 13 scenes, not counted from the manifest; the config comment saying
+  the dataset is not downloaded is out of date.
+- Open: which scenes are excluded (D21) needs the per-scene spaced calib counts
+  from the split code, which is not written. H1 and H3 criteria are still absolute
+  numbers in plan.md; D11 (paired ratios) is undecided.
+- Next: write the split code (bank/calib by video, 50/50, seeded; provenance-based
+  disjointness assertion from D19), print the per-scene spaced calib counts, and
+  record the excluded scenes in D21.
