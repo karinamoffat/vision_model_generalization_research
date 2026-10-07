@@ -100,7 +100,7 @@ def main() -> None:
 
     print(f"calib_fraction={cfg['calibration']['calib_fraction']:.0%}, "
           f"projected m per scene: " + ", ".join(f"{s}s->{m}" for s, m in m_by_spacing.items()))
-    print(f"\n{'method':>9s} {'budget':>7s} {'spacing':>8s} {'m':>5s} {'m_min':>6s} "
+    print(f"\n{'budget':>7s} {'spacing':>8s} {'m':>5s} {'m_min':>6s} "
           f"{'k':>4s} {'clean mean':>11s} {'p10-p90':>16s} {'vs budget':>10s}")
     for r in rows:
         if not r["eligible"]:
