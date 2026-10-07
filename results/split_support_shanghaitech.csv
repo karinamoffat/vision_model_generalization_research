@@ -1,0 +1,14 @@
+commit,config_hash,config_path,seed,scene,n_bank_videos,n_calib_videos,calib_frames,n_test_videos,test_frames,test_seconds_assumed_fps,m_3s,ok_3s_1%,ok_3s_2%,ok_3s_5%,ok_3s_10%,m_2s,ok_2s_1%,ok_2s_2%,ok_2s_5%,ok_2s_10%,m_1s,ok_1s_1%,ok_1s_2%,ok_1s_5%,ok_1s_10%
+cab36c0,0758d73ef25a,configs\make_splits.yaml,0,01,42,41,36650,34,11894,495.6,533,1,1,1,1,787,1,1,1,1,1554,1,1,1,1
+cab36c0,0758d73ef25a,configs\make_splits.yaml,0,02,8,7,3492,3,1155,48.1,50,0,1,1,1,74,0,1,1,1,144,1,1,1,1
+cab36c0,0758d73ef25a,configs\make_splits.yaml,0,03,3,3,1050,10,4090,170.4,15,0,0,0,1,22,0,0,1,1,42,0,0,1,1
+cab36c0,0758d73ef25a,configs\make_splits.yaml,0,04,10,10,7765,9,4761,198.4,110,1,1,1,1,162,1,1,1,1,319,1,1,1,1
+cab36c0,0758d73ef25a,configs\make_splits.yaml,0,05,33,33,27129,8,4160,173.3,395,1,1,1,1,584,1,1,1,1,1148,1,1,1,1
+cab36c0,0758d73ef25a,configs\make_splits.yaml,0,06,15,15,10671,6,1470,61.2,158,1,1,1,1,231,1,1,1,1,454,1,1,1,1
+cab36c0,0758d73ef25a,configs\make_splits.yaml,0,07,4,4,1625,8,3368,140.3,23,0,0,1,1,33,0,0,1,1,65,0,1,1,1
+cab36c0,0758d73ef25a,configs\make_splits.yaml,0,08,25,24,21840,12,3708,154.5,320,1,1,1,1,468,1,1,1,1,925,1,1,1,1
+cab36c0,0758d73ef25a,configs\make_splits.yaml,0,09,5,5,5123,1,361,15.0,71,0,1,1,1,106,1,1,1,1,209,1,1,1,1
+cab36c0,0758d73ef25a,configs\make_splits.yaml,0,10,6,5,4397,5,2213,92.2,62,0,1,1,1,91,0,1,1,1,177,1,1,1,1
+cab36c0,0758d73ef25a,configs\make_splits.yaml,0,11,5,5,4600,1,337,14.0,62,0,1,1,1,93,0,1,1,1,184,1,1,1,1
+cab36c0,0758d73ef25a,configs\make_splits.yaml,0,12,8,7,7246,10,3274,136.4,99,1,1,1,1,147,1,1,1,1,290,1,1,1,1
+cab36c0,0758d73ef25a,configs\make_splits.yaml,0,13,4,3,1635,0,0,0.0,25,0,0,1,1,36,0,0,1,1,71,0,1,1,1

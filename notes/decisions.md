@@ -387,3 +387,36 @@ footage by rule, not lookup: test frames are
 `results/data_manifest_shanghaitech.csv` resolves to a real file. Three digits is
 enough because the longest test video has 3-digit frame numbers on disk (all 40,791
 files are named `NNN.jpg`).
+
+### D21 update: scenes left out, from the real split (`results/split_support_shanghaitech.csv`)
+
+Split code: `src/splits.py`, `scripts/make_splits.py`, commit cab36c0. 168 bank and 162
+calib videos, seed 0, no leakage. m is the number of spaced calib frames per scene.
+The spacing is not final (D12 sets it from calib scores later), so the lists below
+are for the plan's starting spacing of 3 s, with how they change at shorter gaps.
+Minimums for a budget: 99 for 1%, 49 for 2%, 19 for 5%, 9 for 10%.
+
+Out at 3 s spacing (m in brackets):
+
+| Scene | m | Left out for |
+| --- | --- | --- |
+| 03 | 15 | 1%, 2%, 5% (only 10% works) |
+| 07 | 23 | 1%, 2% |
+| 02 | 50 | 1% |
+| 09 | 71 | 1% |
+| 10 | 62 | 1% |
+| 11 | 62 | 1% |
+| 13 | 25 | no test videos; out of everything (D18) |
+
+In for every budget at 3 s: scenes 01, 04, 05, 06, 08 and 12. Scene 12 is on the
+edge (m = 99, the minimum for 1%). At 2 s spacing, scene 09 joins the full set and
+scene 02 is still out for 1%; at 1 s, only scenes 03 (1%, 2%), 07 (1%) and 13 (1%)
+remain limited. So the 1% budget is the one that costs scenes; 5% and 10% keep every
+scene except 03 (5% at 3 s and 2 s is out only because m < 19 at 3 s; at 2 s scene 03
+has m = 22, enough).
+
+Which calib videos a scene gets is random (seeded), so m for small scenes could shift
+with a different seed; the split seed is fixed at 0 and not tuned.
+
+Also noted for the H3 window decision (plan.md step 2): test streams are very short
+for scenes 09 and 11 (361 and 337 frames, about 15 s at an assumed 24 fps).

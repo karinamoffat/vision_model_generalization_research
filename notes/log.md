@@ -194,3 +194,19 @@ runs — not yet. Do not start step 4 before it exists.
 - Next: write the split code (bank/calib by video, 50/50, seeded; provenance-based
   disjointness assertion from D19), print the per-scene spaced calib counts, and
   record the excluded scenes in D21.
+
+### 2026-10-07 (cont.) — split code
+
+- Wrote `src/splits.py`, `scripts/make_splits.py`, `configs/make_splits.yaml`, 9 tests
+  (51/51 pass). Commit cab36c0. Ran on the verified manifest (no labels or scores):
+  `results/splits_shanghaitech.csv` (per-video split) and
+  `results/split_support_shanghaitech.csv` (per-scene m, eligibility, test sizes).
+  168 bank / 162 calib videos, no leakage between bank, calib and test.
+- Scenes left out per budget are recorded in D21 (update). At 3 s spacing: 03 (1, 2,
+  5%), 07 (1, 2%), 02, 09, 10, 11 (1%), 13 (no test videos).
+- User decisions this session: use the dataset's own event labels as they are, no
+  label audit.
+- Next: extract DINOv2 features for bank, calib and clean test (plan step 1). Needs
+  `src/features.py` and a config. Before running anything long, check the time
+  and disk with the user (CPU only; about 16 GiB of cache projected under 80/20, to
+  be re-projected under 50/50).
