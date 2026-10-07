@@ -1,0 +1,27 @@
+# Selective extraction of ShanghaiTech Campus from the split-archive download.
+# The download (OneDrive, research-only licence; see notes/decisions.md) is a zip
+# holding shanghaitech.tar.gz split into parts .aa-.ag plus a readme.
+seed: 0
+
+archive:
+  zip: data/raw/splits.zip
+  part_stem: shanghaitech.tar.gz
+  tar_exe: tar
+
+dest: data                         # archive paths start with shanghaitech/ -> data/shanghaitech/
+members:                           # test_pixel_mask/ (15.6 GiB) is deliberately NOT extracted:
+  - shanghaitech/testing/frames    # the study uses frame-level labels only
+  - shanghaitech/testing/test_frame_mask
+  - shanghaitech/training/videos
+
+# Counts from a full listing of the archive (logs/list_shanghaitech_tar.log, 2026-10-07).
+# Extraction fails verification if the files on disk differ.
+expected:
+  n_test_videos: 107
+  n_test_frames: 40791
+  n_frame_masks: 107
+  n_train_videos: 330
+
+output:
+  manifest_csv: results/data_manifest_shanghaitech.csv
+  parts_csv: results/data_parts_shanghaitech.csv
