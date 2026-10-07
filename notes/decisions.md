@@ -297,3 +297,19 @@ alarms. The disjointness assertion should instead check provenance: every `bank`
 and `calib` video comes from `training/videos/` and every test video from
 `testing/frames/`, and each video appears in exactly one split. Decide when the
 split code is written.
+
+### D20. Training videos are a mix of 24 and 25 fps; test frames carry no fps
+
+From `results/data_manifest_shanghaitech.csv`: 251 training videos at 24 fps and
+79 at 25 fps, mixed within scenes 02, 04, 07, 09 and 10; scenes 03, 11 and 12 are
+all 25 fps. All frames are 856x480 (test and train). Test footage is JPG frames,
+so its frame rate is not recorded. The base config's `fps: 24` is therefore wrong
+for 24% of training videos. Consequence: anything expressed in seconds (calib
+spacing, W) must convert to frames using each training video's own fps; for test
+frames an assumed rate is needed. The difference is 4%, too small to matter for
+spacing or W at the precision they are chosen, but the assumption must be stated.
+Not yet decided which rate to assume for test; candidates are 24 (the majority)
+or the scene's majority training rate.
+
+Input size: 856x480 has aspect 1.783; the planned 448x252 is 1.778, so no
+meaningful distortion.

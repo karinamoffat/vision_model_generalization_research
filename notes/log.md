@@ -156,3 +156,18 @@ runs — not yet. Do not start step 4 before it exists.
 - Then: set `fps` in `_base_shanghaitech.yaml` from the manifest, re-run the cost
   and calibration-design projections on counted per-scene numbers (D18), and resolve
   the plan.md vs D8/D9/D11/D12 conflicts with the user before writing split code.
+
+### 2026-10-07 (cont.) — verification rerun
+
+- Reran `scripts/extract_shanghaitech.py` at the user's request (extraction skipped,
+  verification only); `logs/verify_shanghaitech.log`, exit 0. All checks passed:
+  107 test videos / 40,791 frames, numbering gap-free, every label length equals
+  its frame count (header only), all frames decode at 856x480; 330 training
+  videos / 274,515 frames decode at 856x480.
+- Manifest: `results/data_manifest_shanghaitech.csv` (437 rows, commit
+  7946105-dirty because of the user's uncommitted plan.md / instructions.md edits).
+- Finding: training videos are 24 or 25 fps, mixed within scenes (D20).
+- Finding: test streams are very short for some scenes (scenes 09 and 11 have
+  under 400 frames each). This constrains W at plan step 2; not acted on yet.
+- Next: re-run the cost and calibration-design projections on counted per-scene
+  numbers; settle the plan.md vs D8/D9/D11/D12 conflicts with the user.
