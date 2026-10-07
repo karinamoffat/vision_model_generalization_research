@@ -120,3 +120,39 @@ are replaced by the closed form. Same values, but exact.
 drafted (Q3), plus the `plan.md` amendment (Q4) and the still-open scope and download
 questions (Q1, Q2). `prereg.md` is committed at `plan.md` step 3, after the clean
 runs — not yet. Do not start step 4 before it exists.
+
+---
+
+## 2026-10-07 — Session 2: ShanghaiTech download and selective extraction
+
+**What ran**
+
+- User downloaded the OneDrive share in the browser to `data/raw/splits.zip`
+  (6.5 GiB; split `shanghaitech.tar.gz` parts .aa-.ag + readme). Anonymous API
+  access to the share returned 401, so a scripted download was not possible (D16).
+- Full archive listing, streamed, nothing written: `logs/list_shanghaitech_tar.log`.
+  22.14 GiB uncompressed; 15.61 GiB of it is `test_pixel_mask/`, not needed (D17).
+  Only 12 of 13 scenes have test videos; 09 and 11 have one each (D18). Train and
+  test IDs use different formats (D19).
+- Added `src/dataset_io.py`, `scripts/extract_shanghaitech.py`,
+  `configs/extract_shanghaitech.yaml`, 8 synthetic tests (45/45 pass). Commit d450dcc.
+- Extraction: completed in 268 s. Per-part SHA-256 in
+  `results/data_parts_shanghaitech.csv` (commit recorded as d450dcc-dirty: the
+  user's uncommitted plan.md / instructions.md edits were in the tree).
+  On disk: 107 test frame dirs, 107 frame masks, 330 training videos.
+
+**Not finished**
+
+- Verification was **stopped by Claude Code for low system memory** partway through
+  the test-frame checks (it reads 40,791 fresh JPGs at ~5.7 MB/s). No manifest was
+  written; `results/data_manifest_shanghaitech.csv` does not exist. Counts above
+  are directory listings only, not the full verification.
+
+**Next step**
+
+- When the user agrees, rerun `python scripts/extract_shanghaitech.py --config
+  configs/extract_shanghaitech.yaml`. It sees the targets exist, skips extraction,
+  and runs verification only. Expect it to be slow on the first read of the JPGs.
+- Then: set `fps` in `_base_shanghaitech.yaml` from the manifest, re-run the cost
+  and calibration-design projections on counted per-scene numbers (D18), and resolve
+  the plan.md vs D8/D9/D11/D12 conflicts with the user before writing split code.

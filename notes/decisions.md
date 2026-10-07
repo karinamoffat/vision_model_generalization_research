@@ -238,3 +238,62 @@ choice is the user's.
 **Q4 (new).** `plan.md`'s "Budget thresholds" section still names the PAC threshold
 as primary and lists budgets {1, 2, 5, 10}% with no eligibility rule. It needs
 amending to match D9 and D12. Waiting on the user before editing `plan.md`.
+
+---
+
+## 2026-10-07 — Session 2: ShanghaiTech download and extraction
+
+### D16. ShanghaiTech obtained from a OneDrive share; user approved under its research-only licence
+
+Closes Q2. The user supplied a OneDrive folder link
+(`https://1drv.ms/f/c/303FB25922AAD438/AjjUqiJZsj8ggDD-HQEAAAA`) and downloaded it
+through the browser, because anonymous API access to the share returned 401 (the
+account is on Microsoft's SharePoint backend). The download is `data/raw/splits.zip`:
+`shanghaitech.tar.gz` split into seven parts plus the release readme. Archive
+entries are owned by `liuwen` and dated 2017-10-18, consistent with the original
+release; whether this share is the authors' own was not independently confirmed.
+Per-part SHA-256 hashes are in `results/data_parts_shanghaitech.csv`, so any other
+copy of the release can be checked against this one.
+
+### D17. Selective extraction: pixel masks not extracted; merged archive never written
+
+The full archive is 22.14 GiB uncompressed, of which `testing/test_pixel_mask/` is
+15.61 GiB. Nothing in `plan.md` uses pixel masks: AUC, escalation, event recall and
+delay all use frame-level labels (`test_frame_mask/`). Extracted only
+`testing/frames`, `testing/test_frame_mask`, `training/videos` (~6.5 GiB). The parts
+are streamed from the zip into `tar` (`scripts/extract_shanghaitech.py`), giving the
+same bytes as the readme's `cat` + extract without a 6.5 GB merged copy. The user
+keeps `splits.zip`, so pixel masks can be extracted later (e.g. for a localization
+figure or for debugging S2) without re-downloading.
+
+Python's `tarfile` streaming was rejected after measurement: ~6 MB/s uncompressed
+on this archive (it is ~80x compressible in the mask section) against ~150 MB/s
+for C `tar`.
+
+### D18. Only 12 of the 13 scenes have test videos
+
+From the archive listing: scene 13 has 7 training videos and no test videos, so it
+contributes to no test metric and is excluded from H1 to H3. Test videos per scene:
+01: 34, 02: 3, 03: 10, 04: 9, 05: 8, 06: 6, 07: 8, 08: 12, 09: 1, 10: 5, 11: 1,
+12: 10 (107 total). Scenes 09 and 11 have a single test video each, so their
+per-scene escalation rests on one stream; this reinforces pooling across scenes
+for hypothesis tests (`plan.md` Metrics). The cluster bootstrap over test videos
+(D13) has 107 clusters, very unevenly spread. Training videos per scene: 01: 83,
+02: 15, 03: 6, 04: 20, 05: 66, 06: 30, 07: 8, 08: 49, 09: 10, 10: 11, 11: 10,
+12: 15, 13: 7 (330). Scene 03 has only 6 training videos to split into bank and
+calib, which matters for its calib count (D8, D9 eligibility).
+
+`results/project_cost.csv` and `results/calibration_design.csv` used published
+totals and an even 13-scene split; they should be re-run from the counted manifest.
+
+### D19. Training and test video IDs use different formats
+
+Training videos are `SS_NNN` (e.g. `01_068.avi`); test videos are `SS_NNNN`
+(e.g. `01_0014`). The scene is the prefix before `_` in both, as `plan.md` assumed.
+A raw-string assertion that no test video ID appears in `bank` or `calib`
+therefore passes trivially. It is unknown whether the two numberings refer to the
+same recordings, so comparing parsed (scene, number) pairs could raise false
+alarms. The disjointness assertion should instead check provenance: every `bank`
+and `calib` video comes from `training/videos/` and every test video from
+`testing/frames/`, and each video appears in exactly one split. Decide when the
+split code is written.
