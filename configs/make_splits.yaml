@@ -1,0 +1,21 @@
+# Bank / calib split of the ShanghaiTech normal training videos, by whole video.
+# Uses the verified manifest only; no test labels or scores.
+seed: 0
+
+manifest_csv: results/data_manifest_shanghaitech.csv
+
+splits:
+  bank_fraction: 0.5               # D8 / D21: 50/50, not 80/20
+  split_seed: 0
+
+calibration:
+  spacings_seconds: [3.0, 2.0, 1.0]   # D12: the real spacing is set later from calib scores
+  budgets: [0.01, 0.02, 0.05, 0.10]
+
+# Test footage is JPG frames with no recorded fps (D20). Only used to express test
+# stream length in seconds; does not affect the split or the counts.
+test_fps_assumed: 24
+
+output:
+  splits_csv: results/splits_shanghaitech.csv
+  support_csv: results/split_support_shanghaitech.csv
