@@ -1,0 +1,46 @@
+# Step 1: clean DINOv2 features and calib scores for ShanghaiTech (plan.md experiment order).
+#   bank  -> features cached (every 8th frame)
+#   test  -> features cached (every 4th frame)
+#   calib -> scored on the fly against the scene's bank, scores kept, features NOT kept
+#            (user chose "save scores only", 2026-10-07; notes/decisions.md D25)
+# Scene 13 is omitted: it has no test videos (D18).
+seed: 0
+require_clean_tree: true
+
+dataset:
+  root: data/shanghaitech
+  manifest_csv: results/data_manifest_shanghaitech.csv
+  splits_csv: results/splits_shanghaitech.csv
+
+scenes: ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"]
+
+features:                          # everything that changes feature values (hashed for the cache key)
+  backbone: dinov2_vits14          # frozen
+  input_size: [448, 252]           # multiples of 14 -> 32x18 = 576 patches
+  interp: area
+  mean: [0.485, 0.456, 0.406]
+  std: [0.229, 0.224, 0.225]
+  dtype_cache: float16
+
+runtime:
+  device: cpu
+  threads: 4
+  extract_batch: 1                 # fastest per frame in results/bench_backbone.csv
+
+strides:
+  bank: 8
+  calib: 4                         # must equal test so smoothing spans the same time
+  test: 4
+
+screener:                          # S2, fixed settings, not tuned
+  k: 1
+  smooth_window: 3
+  bank_chunk_frames: 256
+  score_batch: 16
+
+cache:
+  features_dir: cache/features
+  calib_scores_dir: cache/calib_scores
+
+output:
+  calib_scores_csv: results/calib_scores_shanghaitech.csv
