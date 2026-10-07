@@ -409,11 +409,13 @@ Out at 3 s spacing (m in brackets):
 | 13 | 25 | no test videos; out of everything (D18) |
 
 In for every budget at 3 s: scenes 01, 04, 05, 06, 08 and 12. Scene 12 is on the
-edge (m = 99, the minimum for 1%). At 2 s spacing, scene 09 joins the full set and
-scene 02 is still out for 1%; at 1 s, only scenes 03 (1%, 2%), 07 (1%) and 13 (1%)
-remain limited. So the 1% budget is the one that costs scenes; 5% and 10% keep every
-scene except 03 (5% at 3 s and 2 s is out only because m < 19 at 3 s; at 2 s scene 03
-has m = 22, enough).
+edge (m = 99, exactly the minimum for 1%).
+
+At 2 s spacing the scenes still limited are 02, 10 and 11 (out for 1%), 03 and 07
+(out for 1% and 2%), and 13 (out for 1% and 2%); scene 09 joins the full set. At 1 s,
+only 03 (1% and 2%), 07 (1%) and 13 (1%) remain limited. So the 1% budget is the one
+that costs scenes. Scene 03 cannot support 5% at 3 s (m = 15, needs 19) but can at
+2 s (m = 22).
 
 Which calib videos a scene gets is random (seeded), so m for small scenes could shift
 with a different seed; the split seed is fixed at 0 and not tuned.
