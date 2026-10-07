@@ -123,6 +123,20 @@ def split_conformal_threshold(scores, alpha=0.05):
 - Recall vs budget curves (the cost-recall frontier), clean vs corrupted vs corrected.
 - For the correction: detection delay in seconds, since slow-onset events can be absorbed into the baseline.
 
+## Per-frame output
+
+Every scoring run saves one row per scored test frame per condition, so any escalated or missed frame can be found and looked at afterwards. Columns:
+
+- `video_id`, `frame_index` (original frame number in the video, from 0), `scene`.
+- `condition`: clean, or corruption name and severity; regime (static or ramp); corrected or not.
+- `score` (raw) and, for corrected runs, the normalized score.
+- For each budget: `threshold` and `escalated` (0 or 1).
+- Run provenance: commit, config hash, seed.
+
+Event labels are not in this file (labels are read only inside `src/metrics.py`, which joins them in when computing results).
+
+Finding the footage: `video_id` and `frame_index` map to a file with `frame_file(root, video_id, frame_index)` in `src/dataset_io.py`, i.e. `data/shanghaitech/testing/frames/<video_id>/<frame_index:03d>.jpg`. Training videos are `data/shanghaitech/training/videos/<video_id>.avi` (`train_video_file`). Corrupted images are not stored; any one can be regenerated from the fixed corruption seed.
+
 ## Experiment order
 
 1. Clean feature cache, then S2 on clean ShanghaiTech. Sanity check: S2 AUC should land in the range reported for kNN baselines in the lit notes. If it is far below, debug before moving on. Clean budget curves and clean budget error per scene.

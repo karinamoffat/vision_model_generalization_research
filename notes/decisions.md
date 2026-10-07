@@ -373,3 +373,17 @@ Reason: the budget is a promise about normal frames, and the test footage is den
 with events, so the new metrics cannot be compared with the budget. They are
 reported as the operator's view and decide nothing. They read labels, so they live
 only in `src/metrics.py`.
+
+### D24. Per-frame output file; video ID maps to a file by a fixed rule
+
+`plan.md` gains a "Per-frame output" section: every scoring run saves one row per
+scored test frame per condition (video_id, original frame_index, scene, condition,
+score, per-budget threshold and escalated flag, provenance). Event labels are
+deliberately not in it; `src/metrics.py` joins them in. The video ID maps to the
+footage by rule, not lookup: test frames are
+`data/shanghaitech/testing/frames/<video_id>/<frame_index:03d>.jpg`, training videos
+`data/shanghaitech/training/videos/<video_id>.avi`. Implemented as `frame_file` and
+`train_video_file` in `src/dataset_io.py`; a test confirms every video in
+`results/data_manifest_shanghaitech.csv` resolves to a real file. Three digits is
+enough because the longest test video has 3-digit frame numbers on disk (all 40,791
+files are named `NNN.jpg`).

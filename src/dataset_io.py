@@ -148,3 +148,19 @@ def image_size(path: Path) -> tuple[int, int]:
     if img is None:
         raise RuntimeError(f"cannot decode image: {path}")
     return int(img.shape[1]), int(img.shape[0])
+
+
+def frame_file(root: Path, video_id: str, frame_index: int) -> Path:
+    """File holding frame `frame_index` (original numbering, from 0) of a test video.
+
+    `root` is the dataset root (e.g. data/shanghaitech). Test videos are folders of
+    zero-padded 3-digit JPGs, e.g. testing/frames/01_0014/000.jpg.
+    """
+    if not 0 <= frame_index <= 999:
+        raise ValueError(f"frame_index out of range for 3-digit names: {frame_index}")
+    return root / "testing" / "frames" / video_id / f"{frame_index:03d}.jpg"
+
+
+def train_video_file(root: Path, video_id: str) -> Path:
+    """File for a training video, e.g. training/videos/01_001.avi."""
+    return root / "training" / "videos" / f"{video_id}.avi"

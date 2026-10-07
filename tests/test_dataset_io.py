@@ -14,6 +14,8 @@ from src.dataset_io import (
     extract_split_tar,
     npy_shape,
     split_part_names,
+    frame_file,
+    train_video_file,
 )
 
 pytestmark = pytest.mark.skipif(shutil.which("tar") is None, reason="needs a tar binary")
@@ -111,3 +113,30 @@ def test_digest_files_order_independent_and_content_sensitive(tmp_path):
     assert d1 == digest_files([b, a])
     b.write_bytes(b"3")
     assert digest_files([a, b]) != d1
+
+
+def test_frame_and_video_paths(tmp_path):
+    assert frame_file(tmp_path, "01_0014", 0) == tmp_path / "testing/frames/01_0014/000.jpg"
+    assert frame_file(tmp_path, "01_0014", 264).name == "264.jpg"
+    assert train_video_file(tmp_path, "01_001") == tmp_path / "training/videos/01_001.avi"
+    with pytest.raises(ValueError):
+        frame_file(tmp_path, "01_0014", 1000)
+    with pytest.raises(ValueError):
+        frame_file(tmp_path, "01_0014", -1)
+
+
+def test_paths_resolve_on_the_real_dataset_if_present():
+    """Every test frame listed in the manifest maps to a file that exists."""
+    import pandas as pd
+    from src.config import REPO_ROOT
+
+    manifest = REPO_ROOT / "results" / "data_manifest_shanghaitech.csv"
+    root = REPO_ROOT / "data" / "shanghaitech"
+    if not (manifest.is_file() and root.is_dir()):
+        pytest.skip("dataset or manifest not present")
+    df = pd.read_csv(manifest, dtype={"video_id": str})
+    for r in df[df.split == "test"].itertuples():
+        assert frame_file(root, r.video_id, 0).is_file()
+        assert frame_file(root, r.video_id, r.n_frames - 1).is_file()
+    for r in df[df.split == "train"].itertuples():
+        assert train_video_file(root, r.video_id).is_file()
