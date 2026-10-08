@@ -1,0 +1,22 @@
+# Plan step 1 (scoring): clean ShanghaiTech test scores, thresholds, per-frame escalation.
+# Uses cached features only (configs/extract_features.yaml) and the calib scores it wrote.
+# No test labels are read here (they are read only in src/metrics.py via evaluate_clean).
+seed: 0
+require_clean_tree: true
+
+extract_config: configs/extract_features.yaml   # source of the feature key, strides, screener, cache dirs
+calib_scores_csv: results/calib_scores_shanghaitech.csv
+splits_csv: results/splits_shanghaitech.csv
+manifest_csv: results/data_manifest_shanghaitech.csv
+
+calibration:
+  spacing_seconds: 3.0                 # D12 / plan.md: calib frames at least this far apart
+  budgets: [0.01, 0.02, 0.05, 0.10]
+
+scoring:
+  score_batch: 128                     # test frames scored per matmul batch (speed only)
+  scenes: null                         # null = all scenes in the extract config; e.g. ["09"] for a smoke run
+
+output:
+  frames_csv: results/clean_scores_shanghaitech.csv
+  thresholds_csv: results/clean_thresholds_shanghaitech.csv

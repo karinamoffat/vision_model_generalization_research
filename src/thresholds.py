@@ -66,3 +66,15 @@ def realized_rate_beta(m: int, k: int) -> tuple[int, int]:
     if not 0 <= k < m:
         raise ValueError(f"need 0 <= k < m, got k={k}, m={m}")
     return k + 1, m - k
+
+
+def spaced_sample_indices(n_sampled: int, fps: float, spacing_s: float, stride: int) -> np.ndarray:
+    """Positions (in the stride-sampled sequence of one video) at least `spacing_s` apart.
+
+    Takes every `ceil(fps * spacing_s / stride)`-th sampled frame starting at 0, so
+    consecutive picks are never closer than the requested spacing in seconds.
+    """
+    if fps <= 0 or spacing_s <= 0 or stride < 1:
+        raise ValueError("fps, spacing_s must be positive and stride >= 1")
+    step = max(1, math.ceil(fps * spacing_s / stride - 1e-9))
+    return np.arange(0, n_sampled, step)

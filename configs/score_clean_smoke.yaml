@@ -1,0 +1,22 @@
+# SMOKE: scene 09 only, scratch outputs. See configs/score_clean.yaml.
+# Uses cached features only (configs/extract_features.yaml) and the calib scores it wrote.
+# No test labels are read here (they are read only in src/metrics.py via evaluate_clean).
+seed: 0
+require_clean_tree: true
+
+extract_config: configs/extract_features.yaml   # source of the feature key, strides, screener, cache dirs
+calib_scores_csv: results/calib_scores_shanghaitech.csv
+splits_csv: results/splits_shanghaitech.csv
+manifest_csv: results/data_manifest_shanghaitech.csv
+
+calibration:
+  spacing_seconds: 3.0                 # D12 / plan.md: calib frames at least this far apart
+  budgets: [0.01, 0.02, 0.05, 0.10]
+
+scoring:
+  score_batch: 128                     # test frames scored per matmul batch (speed only)
+  scenes: ["09"]                        # smoke run
+
+output:
+  frames_csv: results/scratch/clean_scores_smoke.csv
+  thresholds_csv: results/scratch/clean_thresholds_smoke.csv

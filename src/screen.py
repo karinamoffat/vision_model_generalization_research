@@ -67,3 +67,12 @@ def score_stream(
             flush()
     flush()
     return np.asarray(idx_out, dtype=np.int32), np.concatenate(scores) if scores else np.empty(0)
+
+
+def score_cached(bank, patches: np.ndarray, chunk_frames: int, score_batch: int) -> np.ndarray:
+    """Raw S2 frame scores for one video's cached float16 patch features (n, P, D)."""
+    out: list[np.ndarray] = []
+    for start in range(0, patches.shape[0], score_batch):
+        feats = torch.from_numpy(np.asarray(patches[start : start + score_batch]).astype(np.float32))
+        out.append(frame_scores(bank.patch_distance(feats, chunk_frames)))
+    return np.concatenate(out) if out else np.empty(0)
