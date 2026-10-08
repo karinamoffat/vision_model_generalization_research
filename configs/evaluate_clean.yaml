@@ -1,0 +1,16 @@
+# Plan step 1 (evaluation): clean-footage AUC, budget error and event recall.
+# Test labels are read only through src/metrics.py.
+seed: 0
+require_clean_tree: true
+
+dataset_root: data/shanghaitech
+frames_csv: results/clean_scores_shanghaitech.csv
+
+budgets: [0.01, 0.02, 0.05, 0.10]
+bootstrap:
+  n_boot: 2000
+  level: 0.95
+
+output:
+  metrics_csv: results/clean_metrics_shanghaitech.csv
+  auc_csv: results/clean_auc_shanghaitech.csv
