@@ -220,3 +220,19 @@ runs — not yet. Do not start step 4 before it exists.
   diff 0, CPU is deterministic); 1282 calib scores identical. `pytest -q`: 61 pass.
 - Not covered: no clean escalation rate or AUC yet (metrics script not written).
 - Next: user to approve the full-extraction time/disk projection under 50/50.
+
+### 2026-10-08 — full clean extraction complete (plan step 1, features)
+
+- `scripts/extract_features.py --config configs/extract_features.yaml`, launched 17:01 on
+  2026-10-07 at commit 6499e8d (clean tree), finished 23:53: 411.7 min wall, including a
+  ~56 min pause when the laptop slept (not compute). Log `logs/extract_features.log`:
+  no errors or tracebacks.
+- Output `results/calib_scores_shanghaitech.csv`: 32,971 rows, 159 calib videos (all
+  expected, none extra; scene 13's 3 are out of scope), no NaN or negative scores.
+- Cache: 164 bank videos (s8) and 107 test videos (s4) all present, none missing or
+  extra; 10,278 sampled test frames with the expected stride-4 counts; patch shape
+  (n, 576, 384); no test video ID in bank or calib. Cache 12 GB, 19 GB disk free.
+- Not yet done: clean test scoring, thresholds, AUC, budget error (needs `src/metrics.py`
+  and a scoring script).
+- Next: write `src/metrics.py` and the clean scoring script (tests first), then plan step 2
+  (stream lengths, W, c, `prereg.md`).
