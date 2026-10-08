@@ -236,3 +236,15 @@ runs — not yet. Do not start step 4 before it exists.
   and a scoring script).
 - Next: write `src/metrics.py` and the clean scoring script (tests first), then plan step 2
   (stream lengths, W, c, `prereg.md`).
+
+### 2026-10-08 (cont.) — plan step 1: clean scoring and evaluation; budget does NOT hold on clean
+
+- Code: `scripts/score_clean.py` (no labels), `scripts/evaluate_clean.py`, helpers in
+  `src/metrics.py` (labels read only there), `src/thresholds.spaced_sample_indices`,
+  `src/screen.score_cached`, 10 new tests (71 pass). Smoke on scene 09 first, then full
+  (6.8 min). Results: `results/clean_scores_shanghaitech.csv` (10,278 frames),
+  `clean_thresholds_`, `clean_metrics_`, `clean_auc_shanghaitech.csv`.
+- Outcome: clean escalation at 5% is 60.5% on normal frames (budget error +55 points);
+  pooled AUC 0.552, within-video 0.697; shuffled AUC 0.497. Cause under investigation, see
+  D28: test camera view differs from the training view (checked in scenes 05, 07).
+- Next: user decision on how to handle the viewpoint shift before step 2 (prereg.md).

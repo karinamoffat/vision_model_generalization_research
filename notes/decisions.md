@@ -450,3 +450,29 @@ spans the same stretch of time in both.
 - **Frame score** is the largest patch distance in the frame; the patch distance is
   cosine distance to the nearest bank patch from the same grid position (k = 1).
 - **Batch size 1 for extraction**, the fastest per frame in `results/bench_backbone.csv`.
+
+### D27. Clean scoring details; evaluation conventions
+
+- **Calib spacing for thresholds:** every `ceil(fps * 3 s / 4)`-th stride-4 sampled frame of each
+  calib video, from its first sampled frame (18 at 24 fps, 19 at 25 fps), on the SMOOTHED calib
+  scores (the screener's output). m per scene is counted from this, not from D21's projection;
+  eligibility per budget follows `m >= 1/alpha - 1` and matches D21's list of scenes left out.
+- **Events** come from full-resolution labels; an event with no stride-4 sampled frame cannot be
+  caught or missed, so it is excluded from recall and counted (6 of 194 events).
+  plan.md's "about 130 test events" is out of date: the dataset's labels give 194 events.
+- Within-video AUC is the unweighted mean over videos containing both classes (105 of 107).
+
+### D28. Finding: clean S2 does not hold its budget; test and train camera views differ
+
+Result (`results/clean_metrics_shanghaitech.csv`, commit-stamped): at a 5% budget, clean
+escalation on normal test frames is 60.5% pooled (CI 50.1 to 70.7, 11 scenes), budget error
++55 points; scenes 05, 07, 12 escalate on 100% of normal frames. Pooled micro AUC 0.552,
+within-video mean 0.697. Shuffled-score AUC 0.497 (sanity check passes).
+Investigation (no labels used for the score comparison; image inspection of one train and one
+test frame in scenes 05 and 07 only): both paths convert BGR to RGB identically; test score
+quantiles in scenes 04, 05, 07, 12 sit almost entirely above calib scores (scene 07 test 5th
+percentile 0.91 vs calib max about 0.62); the test camera view is visibly shifted/zoomed
+relative to the training view in the two scenes inspected. S2 matches patches at the SAME grid
+position, so a viewpoint shift makes nearly every patch novel. Scenes 03, 11, 02 (median
+test/calib ratio 1.03 to 1.19) are the closest to calibrated. This is not yet confirmed for
+all scenes. No method change made (instructions.md); how to proceed is the user's decision.
