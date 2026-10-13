@@ -62,7 +62,7 @@ def median_image(frames: list[np.ndarray], size: tuple[int, int]) -> np.ndarray:
 def align(a: np.ndarray, b: np.ndarray) -> tuple[float, float, float]:
     """Translation (dx, dy, in work pixels) and phase-correlation response between two images."""
     win = cv2.createHanningWindow((a.shape[1], a.shape[0]), cv2.CV_32F)
-    (dx, dy), resp = cv2.phaseCorrelate(a.astype(np.float64), b.astype(np.float64), win)
+    (dx, dy), resp = cv2.phaseCorrelate(a.astype(np.float32), b.astype(np.float32), win)
     return float(dx), float(dy), float(resp)
 
 
