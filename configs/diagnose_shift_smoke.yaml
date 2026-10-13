@@ -1,0 +1,26 @@
+# SMOKE of configs/diagnose_shift.yaml: scene 07, a handful of frames, scratch outputs.
+seed: 0
+require_clean_tree: true
+
+extract_config: configs/extract_features.yaml
+splits_csv: results/splits_shanghaitech.csv
+manifest_csv: results/data_manifest_shanghaitech.csv
+
+tests_1_2:
+  scenes: ["07"]
+  n_test_frames: 8
+  n_calib_videos: 2
+  n_calib_per_video: 2
+  bank_subsample: 4
+  jpeg_qualities: [95, 75]
+  score_batch: 4
+  free_chunk_patches: 50000
+
+test_3:
+  n_frames_per_source: 6
+  work_size: [214, 120]
+
+output:
+  scores_csv: results/scratch/diag_smoke_scores.csv
+  summary_csv: results/scratch/diag_smoke_summary.csv
+  view_csv: results/scratch/diag_smoke_view.csv

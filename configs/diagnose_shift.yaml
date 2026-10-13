@@ -1,0 +1,30 @@
+# Label-free diagnostics of why clean S2 escalation is far above budget (notes/decisions.md D28).
+# Test 1: position-free vs same-position matching (viewpoint/position hypothesis).
+# Test 2: JPEG re-encoding of calib frames (codec hypothesis; test frames are ~quality-95 JPGs).
+# Test 3: train-vs-test median-image alignment in every scene (viewpoint), with a train-vs-train control.
+# No test labels are read. Nothing here sets a threshold or chooses a variant.
+seed: 0
+require_clean_tree: true
+
+extract_config: configs/extract_features.yaml
+splits_csv: results/splits_shanghaitech.csv
+manifest_csv: results/data_manifest_shanghaitech.csv
+
+tests_1_2:
+  scenes: ["03", "04", "05", "07", "12"]   # 03 = closest to calibrated (control)
+  n_test_frames: 40                         # evenly spaced over the scene's cached test frames
+  n_calib_videos: 8
+  n_calib_per_video: 5
+  bank_subsample: 4                         # every 4th cached bank frame, same bank for both methods
+  jpeg_qualities: [95, 75]
+  score_batch: 4
+  free_chunk_patches: 50000
+
+test_3:
+  n_frames_per_source: 30
+  work_size: [214, 120]
+
+output:
+  scores_csv: results/diag_shift_scores.csv
+  summary_csv: results/diag_shift_summary.csv
+  view_csv: results/diag_view_shift.csv
