@@ -248,3 +248,11 @@ runs — not yet. Do not start step 4 before it exists.
   pooled AUC 0.552, within-video 0.697; shuffled AUC 0.497. Cause under investigation, see
   D28: test camera view differs from the training view (checked in scenes 05, 07).
 - Next: user decision on how to handle the viewpoint shift before step 2 (prereg.md).
+
+### 2026-10-13 — label-free shift diagnostics (D28 update)
+
+- `scripts/diagnose_shift.py --config configs/diagnose_shift.yaml` (12.8 min; log `logs/diagnose_shift.log`):
+  results `results/diag_shift_scores.csv`, `diag_shift_summary.csv`, `diag_view_shift.csv`.
+- Outcome: codec ruled out; viewpoint/framing shift explains scenes 04, 05, 07, 12 (and part of 01), but it is
+  not a pure translation (position-free matching does not fix it) and scene 08 is unexplained.
+- Next: user decision on how to proceed (see D28 options).

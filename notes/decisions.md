@@ -476,3 +476,19 @@ relative to the training view in the two scenes inspected. S2 matches patches at
 position, so a viewpoint shift makes nearly every patch novel. Scenes 03, 11, 02 (median
 test/calib ratio 1.03 to 1.19) are the closest to calibrated. This is not yet confirmed for
 all scenes. No method change made (instructions.md); how to proceed is the user's decision.
+
+### D28 update: label-free diagnostics (`scripts/diagnose_shift.py`, commit-stamped CSVs `results/diag_*.csv`)
+
+Frame counts are small (40 test frames and 15 to 40 calib frames per scene), so read ratios of medians, not exact values.
+- **JPEG vs AVI codec: ruled out.** Re-encoding calib frames at quality 95 (test files are about q95) or 75 changes the
+  median score by 0.95 to 1.08x in every scene tested.
+- **Position-free matching does not remove the shift.** Test/calib median ratio, same-position -> position-free:
+  scene 04 1.71 -> 2.21, 05 2.55 -> 2.13, 07 2.28 -> 2.35, 12 2.36 -> 2.05; control scene 03 1.18 -> 1.02.
+  So the shift is not a pure translation of the same content; test frames contain patch content absent from the bank
+  at any position (zoom, different part of the scene, or other appearance change).
+- **View alignment (median image, bank vs test; control bank vs calib shifts are 0.0 to 0.5 px of 856):**
+  scenes 05, 07, 12 are far off (shift 121, 164, 132 px; NCC 0.34, 0.19, 0.73); 04 moderately (12.6 px, NCC 0.83);
+  01 slightly (2 px, NCC 0.83); 02, 03, 06, 08, 09, 10, 11 aligned (NCC 0.93 or higher).
+- **Link to clean escalation at 5%:** misaligned scenes 05, 07, 12 escalate on 100% of normal frames, 04 on 81%, 01 on 37%.
+  Aligned scenes 02, 09, 10, 11 are at 0 to 2%, 06 at 10%. **Scene 08 is the exception:** aligned view (NCC 0.95)
+  but 54% escalation and a 2.3x median ratio, so a viewpoint shift does not explain everything. Cause unknown.
