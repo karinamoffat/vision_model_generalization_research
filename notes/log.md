@@ -256,3 +256,16 @@ runs — not yet. Do not start step 4 before it exists.
 - Outcome: codec ruled out; viewpoint/framing shift explains scenes 04, 05, 07, 12 (and part of 01), but it is
   not a pure translation (position-free matching does not fix it) and scene 08 is unexplained.
 - Next: user decision on how to proceed (see D28 options).
+
+### 2026-10-16 — decisions.md cleaned and updated
+
+- Rewrote `notes/decisions.md` as current state only: topic sections, open questions Q-A to Q-D,
+  and a "Withdrawn / superseded" list (D9, D11, D12, D14, D15, old Q1 to Q4). Removed stale
+  statements (PAC as primary, split code not written, projected m = 146, scenes left out not
+  decided, open fps items). Facts re-checked against `results/*.csv`, `configs/`, `src/` and
+  `pytest -q -p no:warnings` (71 pass).
+- Corrected D28: scenes 03, 11, 02 were called "closest to calibrated" from the median score
+  ratio; per-scene normal-frame escalation shows they under-escalate (scene 03: 0.8% at 10%).
+- Not changed: `prereg.md` still does not exist; `project_cost.csv` and `calibration_design.csv`
+  remain stale projections (flagged in Q-B and D8).
+- Next: user decision on Q-A (viewpoint shift) before plan step 2.
