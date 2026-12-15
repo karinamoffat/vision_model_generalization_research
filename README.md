@@ -1,9 +1,15 @@
 # Budget Stability of a Normal-Only Video Anomaly Screener Under Covariate Shift
 
-Independent research study. Research question, hypotheses and experiment order are
+Research question, hypotheses and experiment order are
 in [`plan.md`](plan.md); prior work and claim boundaries in
 [`notes/lit.md`](notes/lit.md); working rules in
 [`instructions.md`](instructions.md).
+
+## Background
+
+This research project was inspired by a critical bottleneck observed throughout product development at a multi-million dollar company. This product was a video analytics platform that ingested two types of video: (A) real-time CCTV footage and (B) uploaded video files. Both media types were processed in near real-time but the core challenge was finding a vision model that was cheap enough to scale while not sacrificing accuracy. Through the identification of this problem, this research project was born.
+
+## Overview
 
 A patch-level frozen-DINOv2 kNN screener is calibrated on normal footage to a
 fixed escalation budget. The study measures whether that budget survives
